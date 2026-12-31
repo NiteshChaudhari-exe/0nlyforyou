@@ -67,11 +67,16 @@ let pageAdvanceTimer = 0;
 let pageProgressFrame = 0;
 let pageHoldActive = false;
 let allPagesViewed = false;
+let letterAnimationStarted = false;
 
 function activateScene(id) {
   if (id === activeSceneId) return;
   activeSceneId = id;
   document.querySelectorAll(".scene").forEach(s => s.classList.toggle("on", s.id === id));
+  if (id === "letter" && !letterAnimationStarted) {
+    letterAnimationStarted = true;
+    $("letterPaper").classList.add("is-revealing");
+  }
   galleryVisible = id === "gallery";
   if (galleryVisible && !galleryRendered) renderGallery();
   if (galleryRendered) syncGalleryMotion();
@@ -197,18 +202,30 @@ function renderLetter() {
   const paper = $("letterPaper");
   paper.replaceChildren();
   paper.lang = "ne-Latn";
+  let wordIndex = 0;
 
-  function appendLine(tagName, className, text, delay) {
+  function appendLine(tagName, className, text) {
     const line = document.createElement(tagName);
     line.className = className;
-    line.textContent = text;
-    line.style.animationDelay = `${delay}s`;
+    text.split(/(\s+)/).forEach(part => {
+      if (/^\s+$/.test(part)) {
+        line.append(document.createTextNode(part));
+        return;
+      }
+
+      const word = document.createElement("span");
+      word.className = "letter-word";
+      word.textContent = part;
+      word.style.animationDelay = `${wordIndex * .09}s`;
+      wordIndex += 1;
+      line.append(word);
+    });
     paper.append(line);
   }
 
-  appendLine("div", "hand", `Dear ${C.name},`, 0);
-  C.letter.forEach((text, index) => appendLine("p", "", text, .25 + index * .8));
-  appendLine("div", "hand", `Yours, ${C.from}`, .25 + C.letter.length * .8);
+  appendLine("div", "hand", `Dear ${C.name},`);
+  C.letter.forEach(text => appendLine("p", "", text));
+  appendLine("div", "hand", `Yours, ${C.from}`);
 }
 
 function prepareBirthdayContent() {

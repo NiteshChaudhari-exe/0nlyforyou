@@ -368,7 +368,9 @@ p { font-size: clamp(1.05rem, 2vw, 1.28rem); line-height: 1.7; }
   clip-path: polygon(0 100%, 100% 0, 100% 100%);
   pointer-events: none;
 }
-.letter p { margin: 0 0 1.1em; font-size: inherit; line-height: inherit; opacity: 0; animation: ink .9s forwards; }
+.letter p { margin: 0 0 1.1em; font-size: inherit; line-height: inherit; }
+.letter-word { opacity: 0; }
+.letter.is-revealing .letter-word { animation: ink .55s ease forwards; }
 .letter p:first-of-type::first-letter {
   float: left;
   padding: .04em .08em 0 0;
@@ -381,8 +383,6 @@ p { font-size: clamp(1.05rem, 2vw, 1.28rem); line-height: 1.7; }
   color: #d982a1;
   font-size: clamp(1.8rem, 4vw, 2.35rem);
   line-height: 1.1;
-  opacity: 0;
-  animation: ink .9s forwards;
 }
 .letter > .hand:first-child {
   display: inline-block;
@@ -531,6 +531,7 @@ p { font-size: clamp(1.05rem, 2vw, 1.28rem); line-height: 1.7; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .letter-word { opacity: 1; animation: none !important; }
   html { scroll-behavior: auto; }
   .unlock-heart { animation: none; }
 }

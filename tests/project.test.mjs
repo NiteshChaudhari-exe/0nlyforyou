@@ -96,6 +96,9 @@ test("birthday scenes and deferred scripts stay in sequence", () => {
   assert.match(birthdayScript, /pin !== BIRTHDAY_PIN/);
   assert.doesNotMatch(birthdayScript, /letterRomanizedNepali|letterLanguage|window\.print\(\)/);
   assert.match(birthdayScript, /paper\.lang = "ne-Latn"/);
+  assert.match(birthdayScript, /classList\.add\("is-revealing"\)/);
+  assert.match(birthdayScript, /className = "letter-word"/);
+  assert.match(read("src/styles/birthday.css"), /\.letter\.is-revealing \.letter-word/);
   assert.doesNotMatch(read("src/styles/birthday.css"), /@media print|letter-language/);
   const styles = read("src/styles/birthday.css");
   assert.doesNotMatch(styles, /gallery-drift|gallery-revolve|gallery-ring|rotateX\(/);
