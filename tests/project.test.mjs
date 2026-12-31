@@ -32,6 +32,26 @@ test("entry pages resolve every local HTML and CSS asset", () => {
   }
 });
 
+test("Vercel builds and serves the birthday app with its embedded garden", () => {
+  const packageJson = JSON.parse(read("package.json"));
+  const config = JSON.parse(read("vercel.json"));
+  assert.equal(packageJson.scripts.build, "node scripts/build.mjs");
+  assert.equal(config.buildCommand, "npm run build");
+  assert.equal(config.outputDirectory, "dist");
+  assert.deepEqual(config.rewrites, [{ source: "/", destination: "/birthday.html" }]);
+
+  execFileSync(process.execPath, [path.join(root, "scripts/build.mjs")], { stdio: "pipe" });
+  for (const relativePath of [
+    "birthday.html",
+    "index.html",
+    "assets/rose/poster.jpg",
+    "src/scripts/birthday.js",
+    "her-garden/dist-single/index.html"
+  ]) {
+    assert.ok(existsSync(path.join(root, "dist", relativePath)), `build is missing ${relativePath}`);
+  }
+});
+
 test("birthday scenes and deferred scripts stay in sequence", () => {
   const html = read("birthday.html");
   const scenes = [...html.matchAll(/<section\s+id="([^"]+)"\s+class="scene(?:\s[^"]*)?"/g)]

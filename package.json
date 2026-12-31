@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "node scripts/build.mjs",
     "test": "node --test",
     "garden:dev": "npm --prefix her-garden run dev",
     "garden:build": "npm --prefix her-garden run build",
