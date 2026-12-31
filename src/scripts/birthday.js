@@ -1,9 +1,6 @@
 const PAGE_ORDER = ["lock", "rose", "hello", "letter", "gallery", "surprise", "garden"];
 const PAGE_DWELL_MS = 10_000;
 const BIRTHDAY_PIN = "0101";
-const previewMode =
-  new URLSearchParams(location.search).get("preview") === "1" ||
-  location.hash === "#preview";
 
 const C = {
   name: "Bachhuuu",
@@ -106,7 +103,7 @@ function releasePageScroll() {
 function startPageHold(id) {
   clearTimeout(pageAdvanceTimer);
   clearInterval(pageClockInterval);
-  if (!started || previewMode) return;
+  if (!started) return;
   lockPageScroll();
 
   const index = PAGE_ORDER.indexOf(id);
@@ -157,7 +154,7 @@ function schedulePageSettle() {
   sceneSettleTimer = setTimeout(() => {
     sceneSettleTimer = 0;
     updateActiveScene();
-    if (started && !previewMode) startPageHold(activeSceneId);
+    if (started) startPageHold(activeSceneId);
   }, 180);
 }
 
@@ -221,17 +218,8 @@ function prepareBirthdayContent() {
 
 $("skipUnlock").addEventListener("click", finishUnlockTransition);
 
-if (previewMode) {
-  started = true;
-  prepareBirthdayContent();
-  $("birthdayPages").classList.add("unlocked");
-  document.documentElement.classList.add("unlocked");
-  $("previewEntry").hidden = true;
-  $("previewModeNotice").hidden = false;
-}
-
 function showPinPrompt() {
-  if (countdownComplete || started || previewMode) return;
+  if (countdownComplete || started) return;
   countdownComplete = true;
   document.documentElement.classList.add("pin-entry");
   $("countdown").hidden = true;
@@ -253,13 +241,13 @@ function updateBirthdayCountdown() {
     `<div><b>${pad(value)}</b><small>${name}</small></div>`
   ).join("");
   if (!started && remaining <= 0) showPinPrompt();
-  if (remaining <= 0 || (started && !previewMode)) {
+  if (remaining <= 0 || started) {
     clearInterval(countdownTimer);
     return;
   }
 }
 updateBirthdayCountdown();
-if (!previewMode) countdownTimer = setInterval(updateBirthdayCountdown, 1000);
+countdownTimer = setInterval(updateBirthdayCountdown, 1000);
 
 const peeks = [
   "The whole world can wait for a moment this lovely.",

@@ -61,10 +61,9 @@ test("birthday scenes and deferred scripts stay in sequence", () => {
     .map(([, id]) => id);
   assert.deepEqual(scenes, ["lock", "rose", "hello", "letter", "gallery", "surprise", "garden"]);
   assert.doesNotMatch(html, /data-go=/);
-  assert.match(html, /href="index\.html\?preview=1">Preview all pages/);
+  assert.doesNotMatch(html, /preview/i);
   assert.match(read("birthday.html"), /new URL\("index\.html", window\.location\.href\)/);
   assert.match(read("birthday.html"), /destination\.search = window\.location\.search/);
-  assert.match(html, /id="previewModeNotice"/);
   assert.match(html, /id="pinForm" class="pin-form" hidden/);
   assert.match(html, /id="unlockCurtain"/);
   assert.match(html, /id="skipUnlock"/);
@@ -86,6 +85,7 @@ test("birthday scenes and deferred scripts stay in sequence", () => {
     "src/rose/player.js"
   ]);
   const birthdayScript = read("src/scripts/birthday.js");
+  assert.doesNotMatch(birthdayScript, /preview/i);
   assert.match(birthdayScript, /const PAGE_DWELL_MS = 10_000/);
   assert.match(birthdayScript, /const BIRTHDAY_PIN = "\d{4}"/);
   assert.match(birthdayScript, /function updateBirthdayCountdown\(/);
@@ -107,9 +107,7 @@ test("birthday scenes and deferred scripts stay in sequence", () => {
   assert.doesNotMatch(birthdayScript, /galleryMotionToggle|galleryPaused/);
   assert.doesNotMatch(birthdayScript, /renderAsciiPortrait|asciiPortrait/);
   assert.match(birthdayScript, /function finishUnlockTransition\(/);
-  assert.match(birthdayScript, /get\("preview"\) === "1"/);
-  assert.match(birthdayScript, /location\.hash === "#preview"/);
-  assert.match(birthdayScript, /if \(started && !previewMode\) startPageHold/);
+  assert.match(birthdayScript, /if \(started\) startPageHold/);
   assert.ok(existsSync(path.join(root, "her-garden/dist-single/index.html")));
 });
 
