@@ -30,13 +30,13 @@ Then open one of these in Chrome:
 The reel plays by itself and loops every 20 seconds.
 Add `&q=medium` or `&q=low` to the link if your laptop is slow, for example `http://localhost:5173/?reel&code&q=medium`.
 
-`birthday.html` embeds the reel from `dist-single/index.html`. Rebuild that self-contained file after changing the garden source:
+The root birthday experience in `index.html` embeds the reel from `her-garden/dist-single/index.html`. Rebuild that self-contained file after changing the garden source:
 
 ```bash
 npm run build:single
 ```
 
-Keep `dist-single/` at this path when opening or deploying the birthday page; the regular `dist/` build is separate.
+Keep `dist-single/` at this path when building or deploying the root birthday experience; the regular `dist/` build is separate.
 
 ## Make it yours ✏️
 | What to change | Where |

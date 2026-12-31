@@ -10,7 +10,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const read = relativePath => readFileSync(path.join(root, relativePath), "utf8");
 
 test("entry pages resolve every local HTML and CSS asset", () => {
-  for (const htmlPath of ["birthday.html", "index.html"]) {
+  for (const htmlPath of ["birthday.html", "index.html", "rose.html"]) {
     const html = read(htmlPath);
     for (const [, reference] of html.matchAll(/\b(?:src|href)="([^"]+)"/g)) {
       if (/^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(reference)) continue;
@@ -38,12 +38,15 @@ test("Vercel builds and serves the birthday app with its embedded garden", () =>
   assert.equal(packageJson.scripts.build, "node scripts/build.mjs");
   assert.equal(config.buildCommand, "npm run build");
   assert.equal(config.outputDirectory, "dist");
-  assert.deepEqual(config.rewrites, [{ source: "/", destination: "/birthday.html" }]);
+  assert.deepEqual(config.redirects, [
+    { source: "/birthday.html", destination: "/index.html", permanent: true }
+  ]);
 
   execFileSync(process.execPath, [path.join(root, "scripts/build.mjs")], { stdio: "pipe" });
   for (const relativePath of [
-    "birthday.html",
     "index.html",
+    "birthday.html",
+    "rose.html",
     "assets/rose/poster.jpg",
     "src/scripts/birthday.js",
     "her-garden/dist-single/index.html"
@@ -53,12 +56,14 @@ test("Vercel builds and serves the birthday app with its embedded garden", () =>
 });
 
 test("birthday scenes and deferred scripts stay in sequence", () => {
-  const html = read("birthday.html");
+  const html = read("index.html");
   const scenes = [...html.matchAll(/<section\s+id="([^"]+)"\s+class="scene(?:\s[^"]*)?"/g)]
     .map(([, id]) => id);
   assert.deepEqual(scenes, ["lock", "rose", "hello", "letter", "gallery", "surprise", "garden"]);
   assert.doesNotMatch(html, /data-go=/);
-  assert.match(html, /href="birthday\.html\?preview=1">Preview all pages/);
+  assert.match(html, /href="index\.html\?preview=1">Preview all pages/);
+  assert.match(read("birthday.html"), /new URL\("index\.html", window\.location\.href\)/);
+  assert.match(read("birthday.html"), /destination\.search = window\.location\.search/);
   assert.match(html, /id="previewModeNotice"/);
   assert.match(html, /id="pinForm" class="pin-form" hidden/);
   assert.match(html, /id="unlockCurtain"/);

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const output = path.join(root, "..", "dist");
-const files = ["birthday.html", "index.html"];
+const files = ["birthday.html", "index.html", "rose.html"];
 const directories = ["assets", "src"];
 const gardenBundle = ["her-garden", "dist-single"];
 
