@@ -1,5 +1,5 @@
 const PAGE_ORDER = ["lock", "rose", "hello", "letter", "gallery", "surprise", "garden"];
-const PAGE_DWELL_MS = 10_000;
+const PAGE_DWELL_MS = 45_000;
 const BIRTHDAY_PIN = "0101";
 
 const C = {
@@ -64,8 +64,9 @@ let activeSceneId = "lock";
 let sceneUpdateFrame = 0;
 let sceneSettleTimer = 0;
 let pageAdvanceTimer = 0;
-let pageClockInterval = 0;
+let pageProgressFrame = 0;
 let pageHoldActive = false;
+let allPagesViewed = false;
 
 function activateScene(id) {
   if (id === activeSceneId) return;
@@ -91,19 +92,20 @@ function lockPageScroll() {
 
 function releasePageScroll() {
   clearTimeout(pageAdvanceTimer);
-  clearInterval(pageClockInterval);
+  cancelAnimationFrame(pageProgressFrame);
   pageAdvanceTimer = 0;
-  pageClockInterval = 0;
+  pageProgressFrame = 0;
   pageHoldActive = false;
   document.documentElement.classList.remove("scroll-held");
   $("pageTimer").hidden = true;
   $("pageTimerFill").style.width = "0%";
+  $("pageTimer").setAttribute("aria-valuenow", "0");
 }
 
 function startPageHold(id) {
   clearTimeout(pageAdvanceTimer);
-  clearInterval(pageClockInterval);
-  if (!started) return;
+  cancelAnimationFrame(pageProgressFrame);
+  if (!started || allPagesViewed) return;
   lockPageScroll();
 
   const index = PAGE_ORDER.indexOf(id);
@@ -114,28 +116,26 @@ function startPageHold(id) {
   const hasNextPage = index < PAGE_ORDER.length - 1;
   const deadline = Date.now() + PAGE_DWELL_MS;
   $("pageTimer").hidden = false;
-  $("pageTimerText").textContent = hasNextPage ? "Next page in" : "Scroll unlocks in";
 
   function updatePageTimer() {
     const remaining = Math.max(0, deadline - Date.now());
-    const seconds = Math.ceil(remaining / 1000);
-    $("pageTimerSeconds").textContent = String(seconds);
-    $("pageTimer").setAttribute(
-      "aria-label",
-      `${hasNextPage ? "Next page" : "Scroll unlocks"} in ${seconds} seconds`
-    );
-    $("pageTimerFill").style.width = `${100 * (PAGE_DWELL_MS - remaining) / PAGE_DWELL_MS}%`;
+    const progress = 100 * (PAGE_DWELL_MS - remaining) / PAGE_DWELL_MS;
+    $("pageTimer").setAttribute("aria-valuenow", String(Math.floor(progress)));
+    $("pageTimerFill").style.width = `${progress}%`;
+    if (remaining > 0) pageProgressFrame = requestAnimationFrame(updatePageTimer);
   }
 
   updatePageTimer();
-  pageClockInterval = setInterval(updatePageTimer, 1000);
   pageAdvanceTimer = setTimeout(() => {
-    clearInterval(pageClockInterval);
-    pageClockInterval = 0;
+    cancelAnimationFrame(pageProgressFrame);
+    pageProgressFrame = 0;
     pageAdvanceTimer = 0;
     if (activeSceneId !== id) return;
     if (hasNextPage) go(PAGE_ORDER[index + 1], true);
-    else releasePageScroll();
+    else {
+      allPagesViewed = true;
+      releasePageScroll();
+    }
   }, PAGE_DWELL_MS);
 }
 
@@ -154,7 +154,7 @@ function schedulePageSettle() {
   sceneSettleTimer = setTimeout(() => {
     sceneSettleTimer = 0;
     updateActiveScene();
-    if (started) startPageHold(activeSceneId);
+    if (started && !allPagesViewed) startPageHold(activeSceneId);
   }, 180);
 }
 

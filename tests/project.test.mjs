@@ -86,7 +86,10 @@ test("birthday scenes and deferred scripts stay in sequence", () => {
   ]);
   const birthdayScript = read("src/scripts/birthday.js");
   assert.doesNotMatch(birthdayScript, /preview/i);
-  assert.match(birthdayScript, /const PAGE_DWELL_MS = 10_000/);
+  assert.match(birthdayScript, /const PAGE_DWELL_MS = 45_000/);
+  assert.match(birthdayScript, /let allPagesViewed = false/);
+  assert.match(birthdayScript, /if \(started && !allPagesViewed\) startPageHold\(activeSceneId\)/);
+  assert.doesNotMatch(html, /pageTimerSeconds|pageTimerText/);
   assert.match(birthdayScript, /const BIRTHDAY_PIN = "\d{4}"/);
   assert.match(birthdayScript, /function updateBirthdayCountdown\(/);
   assert.match(birthdayScript, /if \(!started && remaining <= 0\) showPinPrompt\(\)/);
@@ -107,7 +110,6 @@ test("birthday scenes and deferred scripts stay in sequence", () => {
   assert.doesNotMatch(birthdayScript, /galleryMotionToggle|galleryPaused/);
   assert.doesNotMatch(birthdayScript, /renderAsciiPortrait|asciiPortrait/);
   assert.match(birthdayScript, /function finishUnlockTransition\(/);
-  assert.match(birthdayScript, /if \(started\) startPageHold/);
   assert.ok(existsSync(path.join(root, "her-garden/dist-single/index.html")));
 });
 

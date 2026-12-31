@@ -481,13 +481,7 @@ p { font-size: clamp(1.05rem, 2vw, 1.28rem); line-height: 1.7; }
 @keyframes heart-rise { to { transform: translateY(-65vh) rotate(24deg) scale(.5); opacity: 0; } }
 .page-timer { position: fixed; z-index: 35; inset: 0 0 auto; height: 3px; pointer-events: none; background: rgba(223,196,138,.18); }
 .page-timer[hidden] { display: none; }
-.page-timer-fill { display: block; width: 0; height: 100%; background: linear-gradient(90deg, var(--rose), var(--gold)); transition: width .25s linear; }
-.page-timer-label {
-  position: absolute; top: max(12px, env(safe-area-inset-top)); right: clamp(12px, 3vw, 24px);
-  padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px;
-  color: var(--blush); background: rgba(16,13,29,.78); font-size: .85rem;
-  letter-spacing: .04em; backdrop-filter: blur(10px);
-}
+.page-timer-fill { display: block; width: 0; height: 100%; background: linear-gradient(90deg, var(--rose), var(--gold)); }
 @media (max-width: 900px) {
   #letter.scene { align-items: flex-start; padding-top: 0; }
 }
